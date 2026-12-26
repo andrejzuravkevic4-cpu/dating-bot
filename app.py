@@ -5,7 +5,7 @@ from flask import Flask, request, jsonify, send_from_directory, abort
 
 TOKEN  = '9075146435:AAFTbdOYi6ug8mttQSHeM6hGs6E0zCl0_b0'
 ADMIN  = 8906194733                      # ваш Telegram ID
-URL    = 'https://dating-bot-ptbc.onrender.com'
+URL    = 'https://dating-bot-1-mb3u.onrender.com'
 SECRET = 'sparkBotSecret8492xyz'                # латиница и цифры
 DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
