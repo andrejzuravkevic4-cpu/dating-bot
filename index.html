@@ -1,4 +1,3 @@
-console.log('INIT:', INIT);
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -55,7 +54,7 @@ h2{font-size:22px;margin-bottom:16px;padding-top:8px}
 .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);background:linear-gradient(135deg,#7c3aed,#a78bfa);padding:22px 32px;border-radius:22px;font-size:19px;font-weight:700;z-index:100;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1);text-align:center;box-shadow:0 20px 60px rgba(124,58,237,.5);max-width:80vw}
 .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
-#loader{position:fixed;inset:0;background:#0a0a0a;display:flex;align-items:center;justify-content:center;z-index:200;font-size:15px;color:#888}
+#loader{position:fixed;inset:0;background:#0a0a0a;display:flex;align-items:center;justify-content:center;z-index:200;font-size:15px;color:#888;text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -75,7 +74,6 @@ h2{font-size:22px;margin-bottom:16px;padding-top:8px}
   <div class="field"><label>Возраст</label><input id="pAge" type="number" min="18" max="99"></div>
   <div class="field"><label>Страна (2 буквы)</label><input id="pCountry" maxlength="2"></div>
   <div class="field"><label>О себе</label><textarea id="pAbout" maxlength="300"></textarea></div>
-  <div class="field"><label>Интересы (через запятую)</label><input id="pTags" placeholder="музыка, кино, спорт"></div>
   <div class="field"><label>Фото (URL)</label><input id="pPhoto" placeholder="https://..."></div>
   <button class="save-btn" id="saveProfile">Сохранить анкету</button>
   <div class="hint">После сохранения можно запросить проверку кружком в боте.</div>
@@ -103,12 +101,16 @@ let feed = [];
 let idx = 0;
 
 async function api(doName, extra = {}) {
+  if (!INIT) throw new Error('initData пустой — открой через кнопку в боте');
   const res = await fetch('/api', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ init: INIT, do: doName, ...extra })
   });
-  if (!res.ok) throw new Error('API ' + res.status);
+  if (!res.ok) {
+    if (res.status === 403) throw new Error('403 — подпись не прошла. Проверь TOKEN и что открыто из Telegram');
+    throw new Error('API ' + res.status);
+  }
   return res.json();
 }
 
@@ -187,7 +189,6 @@ async function loadProfile() {
     document.getElementById('pAge').value = me.age || '';
     document.getElementById('pCountry').value = me.country || '';
     document.getElementById('pAbout').value = me.about || '';
-    document.getElementById('pTags').value = (me.tags || []).join(', ');
     document.getElementById('pPhoto').value = me.photo?.startsWith('http') ? me.photo : '';
   }
 }
@@ -238,6 +239,10 @@ document.getElementById('saveProfile').onclick = saveProfile;
 
 (async () => {
   try {
+    if (!INIT) {
+      document.getElementById('loader').innerHTML = 'initData пустой.<br>Открой приложение через кнопку «Открыть» в боте.';
+      return;
+    }
     await loadFeed();
     document.getElementById('loader').style.display = 'none';
   } catch (e) {
