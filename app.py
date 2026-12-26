@@ -3,7 +3,7 @@ from urllib.parse import parse_qsl
 import requests
 from flask import Flask, request, jsonify, send_from_directory, abort
 
-TOKEN  = '9075146435:AAFTbdOYi6ug8mttQSHeM6hGs6E0zCl0_b0'
+TOKEN  = '9075146435:AAEv7WfUp3qzMjErMrjTmcH9yXJlNI1c268'
 ADMIN  = 8906194733                      # ваш Telegram ID
 URL    = 'https://dating-bot-2-62h6.onrender.com'
 SECRET = 'sparkBotSecret8492xyz'                # латиница и цифры
